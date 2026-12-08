@@ -1,0 +1,6 @@
+{
+  "name": "نظام إدارة الصيدلية | إتقان سوفت",
+  "description": "نظام متكامل لإدارة الصيدلية: التصنيفات، المخزون الدوائي، الفواتير والمبيعات، الموردين، المستخدمين، والتقارير.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

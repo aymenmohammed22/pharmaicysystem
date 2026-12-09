@@ -1447,6 +1447,35 @@ export interface LicenseLogRecord {
   created_at: string;
 }
 
+export interface GlobalSearchResults {
+  medicines: Array<{
+    id: number;
+    name: string;
+    scientificName?: string;
+    barcode: string;
+    price: number;
+    quantity: number;
+    unit: string;
+  }>;
+  suppliers: Array<{
+    id: number;
+    name: string;
+    phone: string;
+    company: string;
+  }>;
+  customers: Array<{
+    id: number;
+    name: string;
+    phone: string;
+  }>;
+  accounts: Array<{
+    id: number;
+    code: string;
+    name: string;
+    type: string;
+  }>;
+}
+
 export type PageKey =
   | 'dashboard'
   | 'platformTenants'

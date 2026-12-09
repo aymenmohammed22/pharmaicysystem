@@ -29,6 +29,7 @@ import {
   AlertTriangle,
   KeyRound,
   Lock,
+  Search,
 } from 'lucide-react';
 import type {
   BillItem,
@@ -44,6 +45,7 @@ import { ConfirmModal } from './ConfirmModal';
 import { LicensingContactBadge } from './LicensingContactBadge';
 import { PWAInstallButton } from './PWAInstallButton';
 import { Keyboard } from 'lucide-react';
+import { GlobalSearchModal } from './GlobalSearchModal';
 
 interface LayoutProps {
   user: User;
@@ -165,6 +167,7 @@ export const Layout: React.FC<LayoutProps> = ({
   const [confirmClearOpen, setConfirmClearOpen] = useState(false);
   const [clearing, setClearing] = useState(false);
   const [licenseAlertDismissed, setLicenseAlertDismissed] = useState(false);
+  const [globalSearchOpen, setGlobalSearchOpen] = useState(false);
 
   const showSitePreExpiry = Boolean(site.licenseExpiringSoon) && !site.licenseExpired;
   const showSystemPreExpiry = Boolean(systemLicense?.valid && systemLicense?.expiringSoon && !systemLicense?.expired);
@@ -175,6 +178,17 @@ export const Layout: React.FC<LayoutProps> = ({
   useEffect(() => {
     setLicenseAlertDismissed(false);
   }, [site.id, site.licenseExpiresAt, systemLicense?.expiresAt]);
+
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setGlobalSearchOpen(true);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, []);
 
   const totalBillItems = bill.reduce((sum, item) => sum + item.qty, 0);
   const canBill = hasPermission(user, 'posBilling');
@@ -266,6 +280,16 @@ export const Layout: React.FC<LayoutProps> = ({
         </div>
 
         <div className="flex items-center gap-3">
+          <button
+            type="button"
+            onClick={() => setGlobalSearchOpen(true)}
+            title="بحث شامل في النظام (Ctrl+K)"
+            className="flex items-center gap-2 rounded-xl border border-white/30 bg-white/15 px-3 py-1.5 text-xs font-bold text-white transition hover:bg-white/25 shadow-sm"
+          >
+            <Search className="h-4 w-4 text-amber-300" />
+            <span className="hidden md:inline">بحث شامل في النظام...</span>
+            <kbd className="hidden rounded bg-black/20 px-1.5 py-0.5 font-mono text-[10px] text-sky-200 lg:inline">Ctrl+K</kbd>
+          </button>
           <PWAInstallButton />
           {onOpenShortcuts && (
             <button
@@ -409,7 +433,7 @@ export const Layout: React.FC<LayoutProps> = ({
         )}
 
         <aside
-          className={`no-print fixed right-0 top-14 z-20 flex h-[calc(100vh-3.5rem)] w-64 shrink-0 flex-col bg-[#0F1F38] text-slate-300 transition-transform duration-200 lg:static lg:translate-x-0 ${
+          className={`no-print fixed right-0 top-14 z-20 flex h-[calc(100vh-3.5rem)] w-64 shrink-0 flex-col bg-[#0F1F38] text-slate-300 transition-transform duration-200 lg:translate-x-0 ${
             sidebarOpen ? 'translate-x-0' : 'translate-x-full lg:translate-x-0'
           }`}
         >
@@ -513,7 +537,7 @@ export const Layout: React.FC<LayoutProps> = ({
           </div>
         </aside>
 
-        <main className="min-w-0 flex-1 p-4 sm:p-6">
+        <main className="min-w-0 flex-1 p-4 sm:p-6 lg:mr-64">
           {systemLicense && !systemLicense.valid && user.role !== 'developer' && activePage !== 'systemLicenses' && (
             <div className="no-print mb-4 flex flex-col justify-between gap-3 rounded-2xl border-2 border-red-400 bg-red-50 px-4 py-3 text-red-950 shadow-sm lg:flex-row lg:items-center">
               <div className="flex items-center gap-3">
@@ -676,6 +700,13 @@ export const Layout: React.FC<LayoutProps> = ({
         busy={clearing}
         onConfirm={handleConfirmClear}
         onCancel={() => setConfirmClearOpen(false)}
+      />
+
+      <GlobalSearchModal
+        open={globalSearchOpen}
+        onClose={() => setGlobalSearchOpen(false)}
+        onNavigate={onNavigate}
+        site={site}
       />
     </div>
   );

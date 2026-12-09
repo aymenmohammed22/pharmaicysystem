@@ -1248,4 +1248,42 @@ export function registerPharmacyRoutes(app: Express): void {
       .all(pharmId, pharmId, pharmId, cutoff);
     return res.json({ stagnant: items, days });
   });
+
+  app.get('/api/global-search', requireAuth, (req: Request, res: Response) => {
+    const pharmId = getPharmacyId(req);
+    const q = String(req.query.q ?? '').trim();
+    if (!q || q.length < 1) {
+      return res.json({ results: { medicines: [], suppliers: [], customers: [], accounts: [] } });
+    }
+    const like = `%${q}%`;
+    const medicines = sqlite
+      .prepare(
+        `SELECT id, name, scientificName, barcode, price, quantity, unit FROM inventeries WHERE pharmacy_id = ? AND (name LIKE ? OR scientificName LIKE ? OR barcode LIKE ? OR activeIngredient LIKE ?) LIMIT 8`,
+      )
+      .all(pharmId, like, like, like, like);
+    const suppliers = sqlite
+      .prepare(
+        `SELECT id, name, phone, company FROM suppliers WHERE pharmacy_id = ? AND (name LIKE ? OR phone LIKE ? OR company LIKE ?) LIMIT 5`,
+      )
+      .all(pharmId, like, like, like);
+    const customers = sqlite
+      .prepare(
+        `SELECT id, name, phone FROM customers WHERE pharmacy_id = ? AND (name LIKE ? OR phone LIKE ?) LIMIT 5`,
+      )
+      .all(pharmId, like, like);
+    const accounts = sqlite
+      .prepare(
+        `SELECT id, code, name, type FROM accounts WHERE pharmacy_id = ? AND (name LIKE ? OR code LIKE ?) LIMIT 5`,
+      )
+      .all(pharmId, like, like);
+
+    return res.json({
+      results: {
+        medicines,
+        suppliers,
+        customers,
+        accounts,
+      },
+    });
+  });
 }

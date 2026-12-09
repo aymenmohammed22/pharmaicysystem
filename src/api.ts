@@ -64,6 +64,7 @@ import type {
   LicenseModuleKey,
   LicenseModulesMap,
   LicenseType,
+  GlobalSearchResults,
 } from './types';
 import { showErrorPopup } from './lib/errorPopup';
 
@@ -1423,6 +1424,9 @@ export const api = {
       method: 'POST',
       body: JSON.stringify({ action }),
     }),
+
+  globalSearch: (q: string) =>
+    request<{ results: GlobalSearchResults }>(`/api/global-search?q=${encodeURIComponent(q)}`),
 };
 
 

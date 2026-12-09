@@ -67,7 +67,7 @@ export default defineConfig(async () => {
     plugins: [
       react(),
       tailwindcss(),
-      ...(pwaPlugin ? [pwaPlugin] : []),
+      ...(pwaPlugin && process.env.NODE_ENV === 'production' ? [pwaPlugin] : []),
     ],
     resolve: {
       alias: {

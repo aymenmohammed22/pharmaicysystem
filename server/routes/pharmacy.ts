@@ -1258,12 +1258,12 @@ export function registerPharmacyRoutes(app: Express): void {
     const like = `%${q}%`;
     const medicines = sqlite
       .prepare(
-        `SELECT id, name, scientificName, barcode, price, quantity, unit FROM inventeries WHERE pharmacy_id = ? AND (name LIKE ? OR scientificName LIKE ? OR barcode LIKE ? OR activeIngredient LIKE ?) LIMIT 8`,
+        `SELECT id, name, scientific_name AS scientificName, barcode, price, quantity, unit FROM inventeries WHERE pharmacy_id = ? AND (name LIKE ? OR scientific_name LIKE ? OR barcode LIKE ? OR active_ingredient LIKE ?) LIMIT 8`,
       )
       .all(pharmId, like, like, like, like);
     const suppliers = sqlite
       .prepare(
-        `SELECT id, name, phone, company FROM suppliers WHERE pharmacy_id = ? AND (name LIKE ? OR phone LIKE ? OR company LIKE ?) LIMIT 5`,
+        `SELECT id, name, number AS phone, address AS company FROM supplier WHERE pharmacy_id = ? AND (name LIKE ? OR number LIKE ? OR address LIKE ?) LIMIT 5`,
       )
       .all(pharmId, like, like, like);
     const customers = sqlite
@@ -1273,7 +1273,7 @@ export function registerPharmacyRoutes(app: Express): void {
       .all(pharmId, like, like);
     const accounts = sqlite
       .prepare(
-        `SELECT id, code, name, type FROM accounts WHERE pharmacy_id = ? AND (name LIKE ? OR code LIKE ?) LIMIT 5`,
+        `SELECT id, code, name, account_type AS type FROM accounts WHERE pharmacy_id = ? AND (name LIKE ? OR code LIKE ?) LIMIT 5`,
       )
       .all(pharmId, like, like);
 
